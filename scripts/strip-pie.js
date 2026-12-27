@@ -44,9 +44,9 @@ function stripRadar(svg) {
 }
 
 function extractStats(chunk) {
-  const contribMatch = chunk.match(/x="384" y="830"[^>]*>([0-9,]+)</);
-  const starMatch = chunk.match(/x="650" y="830"[^>]*>([0-9,]+)</);
-  const forkMatch = chunk.match(/x="772" y="830"[^>]*>([0-9,]+)</);
+  const contribMatch = chunk.match(/x="384" y="830"[^>]*>([^<]+)</);
+  const starMatch = chunk.match(/x="650" y="830"[^>]*>([^<]+)</);
+  const forkMatch = chunk.match(/x="772" y="830"[^>]*>([^<]+)</);
   const dateMatch = chunk.match(/y="20"[^>]*>([^<]+)</);
   if (!contribMatch) return null;
   return {
