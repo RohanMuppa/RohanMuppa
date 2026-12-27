@@ -10,19 +10,29 @@ test('large contribution totals keep the formatted stats in the left column', (t
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
   const dir = path.join(cwd, 'profile-3d-contrib');
   fs.mkdirSync(dir);
-  const file = path.join(dir, 'profile-night-green.svg');
-  fs.writeFileSync(file, `<svg><g>
-    <text x="384" y="830">12 345</text>
-    <text x="394" y="830">contributions past year</text>
-    <text x="650" y="830">10K<title>10234</title></text>
-    <text x="772" y="830">42<title>42</title></text>
-  </g></svg>`);
+  const totals = ['9999', '10 000', '20 000', '99 999', '100 000', '999 999', '1 000 000', '10 000 000'];
+  for (const total of totals) {
+    fs.writeFileSync(path.join(dir, `${total}.svg`), `<svg><g>
+      <text x="384" y="830">${total}</text>
+      <text x="394" y="830">contributions past year</text>
+      <text x="650" y="830">10K<title>10234</title></text>
+      <text x="772" y="830">42<title>42</title></text>
+    </g></svg>`);
+  }
 
   execFileSync(process.execPath, [path.join(__dirname, 'strip-pie.js')], { cwd });
 
-  const svg = fs.readFileSync(file, 'utf8');
-  assert.match(svg, /font-size: 96px[^>]*>12 345<\/text>/);
-  assert.match(svg, />10K<\/text>/);
-  assert.match(svg, />42<\/text>/);
-  assert.doesNotMatch(svg, /y="830"/);
+  for (const total of totals) {
+    const svg = fs.readFileSync(path.join(dir, `${total}.svg`), 'utf8');
+    const count = svg.match(/<text ([^>]*)>([^<]*)<\/text>/);
+    assert.equal(count[2], total);
+    assert.match(count[1], /font-size: 96px/, total);
+    assert.match(svg, />10K<\/text>/);
+    assert.match(svg, />42<\/text>/);
+    assert.doesNotMatch(svg, /y="830"/);
+    if (total === '1 000 000' || total === '10 000 000') {
+      assert.match(count[1], /textLength="350"/, total);
+      assert.match(count[1], /lengthAdjust="spacingAndGlyphs"/, total);
+    }
+  }
 });
