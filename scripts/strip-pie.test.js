@@ -41,13 +41,11 @@ test('large contribution totals keep the formatted stats in the left column', (t
 });
 
 test('the graph has matching light and dark stats for the same day', () => {
-  const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
   const graphs = require('../profile-3d-settings.json');
   const stats = [];
   for (const file of ['profile-light.svg', 'profile-night-green.svg']) {
     const theme = graphs.find(graph => graph.fileName === file);
     assert.ok(theme, `Missing generator settings for ${file}`);
-    assert.ok(readme.includes(`./profile-3d-contrib/${file}`));
     const svg = fs.readFileSync(path.join(__dirname, '..', 'profile-3d-contrib', file), 'utf8');
     const text = [...svg.matchAll(/<text [^>]*fill="([^"]+)"[^>]*>([^<]*)<\/text>/g)];
     assert.deepEqual(text.map(match => match[1]), [
@@ -56,4 +54,14 @@ test('the graph has matching light and dark stats for the same day', () => {
     stats.push(text.map(match => match[2]));
   }
   assert.deepEqual(stats[0], stats[1]);
+});
+
+test('the profile defaults to readable light images without dark mode support', () => {
+  const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+  const images = [...readme.matchAll(/<img [^>]*src="([^"]+)"/g)].map(match => match[1]);
+  assert.ok(images.includes('./profile-3d-contrib/profile-light.svg'));
+  const streak = new URL(images.find(url => url.startsWith('https://streak-stats.demolab.com/')));
+  assert.equal(streak.searchParams.get('background'), 'ffffff');
+  assert.equal(streak.searchParams.get('sideNums'), '1f2328');
+  assert.equal(streak.searchParams.get('sideLabels'), '1f2328');
 });

@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
+const themes = require('../profile-3d-settings.json');
 const DIR = 'profile-3d-contrib';
 const PIE_START = '<g transform="translate(40, 520)">';
 const RADAR_START = '<g transform="translate(980, 284.5)">';
@@ -64,16 +65,16 @@ function buildStatsBlock(stats, strongColor, fgColor, weakColor) {
   return [
     '<g transform="translate(80, 600)">',
     `<text x="0" y="0" style="font-size: 96px; font-weight: bold;" fill="${strongColor}"${fit}>${stats.contributions}</text>`,
-    `<text x="0" y="32" style="font-size: 22px;" fill="${fgColor}">contributions past year</text>`,
+    `<text x="0" y="48" style="font-size: 36px;" fill="${fgColor}">contributions past year</text>`,
     '<g transform="translate(0, 90)">',
-    '<g transform="scale(2.2)">' + star + '</g>',
-    `<text x="50" y="30" style="font-size: 36px; font-weight: bold;" fill="${fgColor}">${stats.stars}</text>`,
-    '<g transform="translate(140, 0) scale(2.2)">' + fork + '</g>',
-    `<text x="190" y="30" style="font-size: 36px; font-weight: bold;" fill="${fgColor}">${stats.forks}</text>`,
+    '<g transform="scale(2.5)">' + star + '</g>',
+    `<text x="50" y="34" style="font-size: 42px; font-weight: bold;" fill="${fgColor}">${stats.stars}</text>`,
+    '<g transform="translate(180, 0) scale(2.5)">' + fork + '</g>',
+    `<text x="230" y="34" style="font-size: 42px; font-weight: bold;" fill="${fgColor}">${stats.forks}</text>`,
     '</g>',
     '</g>',
     stats.dateRange
-      ? `<text style="font-size: 16px;" x="1260" y="20" dominant-baseline="hanging" text-anchor="end" fill="${weakColor}">${stats.dateRange}</text>`
+      ? `<text style="font-size: 28px;" x="1260" y="20" dominant-baseline="hanging" text-anchor="end" fill="${weakColor}">${stats.dateRange}</text>`
       : '',
   ].join('');
 }
@@ -92,19 +93,14 @@ function relocateBottomStats(svg, strongColor, fgColor, weakColor) {
   return svg.slice(0, bottomStart) + block + svg.slice(bottomEnd);
 }
 
-function colorsFor(file) {
-  if (file.includes('light')) return { strong: 'rgb(200,120,0)', fg: '#1f2328', weak: '#656d76' };
-  return { strong: 'rgb(255,200,55)', fg: '#eeeeff', weak: '#aaaaaa' };
-}
-
 for (const file of fs.readdirSync(DIR)) {
   if (!file.endsWith('.svg')) continue;
   const p = path.join(DIR, file);
   const original = fs.readFileSync(p, 'utf8');
-  const { strong, fg, weak } = colorsFor(file);
+  const theme = themes.find(entry => entry.fileName === file) || themes[0];
   let svg = stripPie(original);
   svg = stripRadar(svg);
-  svg = relocateBottomStats(svg, strong, fg, weak);
+  svg = relocateBottomStats(svg, theme.strongColor, theme.foregroundColor, theme.weakColor);
   if (svg !== original) {
     fs.writeFileSync(p, svg);
     console.log(`processed ${file}`);

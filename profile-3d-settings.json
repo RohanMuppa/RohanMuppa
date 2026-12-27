@@ -17,5 +17,24 @@
       "issue": "Issue",
       "contrib": "contributions past year"
     }
+  },
+  {
+    "type": "normal",
+    "fileName": "profile-light.svg",
+    "backgroundColor": "#ffffff",
+    "foregroundColor": "#1f2328",
+    "strongColor": "#925700",
+    "weakColor": "#59636e",
+    "radarColor": "#47a042",
+    "growingAnimation": true,
+    "contribColors": ["#444444", "#1B7D28", "#24A736", "#2DD143", "#57DA69"],
+    "l10n": {
+      "commit": "Commit",
+      "repo": "Repo",
+      "review": "Review",
+      "pullreq": "PullReq",
+      "issue": "Issue",
+      "contrib": "contributions past year"
+    }
   }
 ]

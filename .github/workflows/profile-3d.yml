@@ -30,6 +30,7 @@ jobs:
         run: |
           node --test
           grep -q 'font-size: 96px' profile-3d-contrib/profile-night-green.svg
+          grep -q 'font-size: 96px' profile-3d-contrib/profile-light.svg
 
       - name: commit & push
         run: |

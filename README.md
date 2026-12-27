@@ -1,7 +1,11 @@
 # rohan muppa
 
 ECE @ Purdue
-<img alt="3d contribution graph" src="./profile-3d-contrib/profile-night-green.svg">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./profile-3d-contrib/profile-night-green.svg">
+  <img alt="3D graph of contributions over the past year" src="./profile-3d-contrib/profile-light.svg">
+</picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RohanMuppa/RohanMuppa/output/snake-dark.svg">
@@ -9,9 +13,10 @@ ECE @ Purdue
   <img alt="snake eating my contribution graph" src="https://raw.githubusercontent.com/RohanMuppa/RohanMuppa/output/snake.svg">
 </picture>
 
-<p>
-  <img src="https://streak-stats.demolab.com/?user=RohanMuppa&hide_border=true&background=00000000&stroke=58a6ff&ring=58a6ff&fire=f85149&currStreakLabel=58a6ff&sideLabels=e6edf3&currStreakNum=e6edf3&dates=8b949e&sideNums=e6edf3&theme=dark"></img>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com/?user=RohanMuppa&hide_border=true&background=00000000&stroke=58a6ff&ring=58a6ff&fire=f85149&currStreakLabel=58a6ff&sideLabels=e6edf3&currStreakNum=e6edf3&dates=8b949e&sideNums=e6edf3&theme=dark">
+  <img alt="Total GitHub contributions, current streak, and longest streak" src="https://streak-stats.demolab.com/?user=RohanMuppa&hide_border=true&background=ffffff&stroke=0969da&ring=0969da&fire=cf222e&currStreakLabel=0969da&sideLabels=1f2328&currStreakNum=1f2328&dates=59636e&sideNums=1f2328&theme=default">
+</picture>
 
 ## projects
 
