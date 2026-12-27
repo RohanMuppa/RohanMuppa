@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-27 · fix/large-annual-totals · e063f4c · Not deployed
+
+The README defaults to light graph and streak images so labels stay readable on white. The graph workflow generates and checks both themes, with larger labels for narrow screens.
+
 ## 2026-12-26 · fix/large-annual-totals · c052d71 · Not deployed
 
 `scripts/strip-pie.js` fits totals of a million or more into the space beside the graph. The graph workflow tests milestones up to ten million and checks for the large total before it publishes each update.
