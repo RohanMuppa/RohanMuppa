@@ -25,6 +25,7 @@ test('large contribution totals keep the formatted stats in the left column', (t
   for (const total of totals) {
     const svg = fs.readFileSync(path.join(dir, `${total}.svg`), 'utf8');
     const count = svg.match(/<text ([^>]*)>([^<]*)<\/text>/);
+    assert.ok(count, total);
     assert.equal(count[2], total);
     assert.match(count[1], /font-size: 96px/, total);
     assert.match(svg, />10K<\/text>/);
@@ -33,6 +34,8 @@ test('large contribution totals keep the formatted stats in the left column', (t
     if (total === '1 000 000' || total === '10 000 000') {
       assert.match(count[1], /textLength="350"/, total);
       assert.match(count[1], /lengthAdjust="spacingAndGlyphs"/, total);
+    } else {
+      assert.doesNotMatch(count[1], /textLength/, total);
     }
   }
 });

@@ -60,9 +60,10 @@ function extractStats(chunk) {
 function buildStatsBlock(stats, strongColor, fgColor, weakColor) {
   const star = STAR_PATH.replace('__FG__', fgColor);
   const fork = FORK_PATH.replace('__FG__', fgColor);
+  const fit = stats.contributions.length > '999 999'.length ? ' textLength="350" lengthAdjust="spacingAndGlyphs"' : '';
   return [
     '<g transform="translate(80, 600)">',
-    `<text x="0" y="0" style="font-size: 96px; font-weight: bold;" fill="${strongColor}">${stats.contributions}</text>`,
+    `<text x="0" y="0" style="font-size: 96px; font-weight: bold;" fill="${strongColor}"${fit}>${stats.contributions}</text>`,
     `<text x="0" y="32" style="font-size: 22px;" fill="${fgColor}">contributions past year</text>`,
     '<g transform="translate(0, 90)">',
     '<g transform="scale(2.2)">' + star + '</g>',
