@@ -69,3 +69,16 @@ test('the profile defaults to readable light images without dark mode support', 
   assert.equal(streak.searchParams.get('sideNums'), '1f2328');
   assert.equal(streak.searchParams.get('sideLabels'), '1f2328');
 });
+
+test('the frame follows the highest bar and leaves room around the right tip', () => {
+  for (const { fileName } of require('../profile-3d-settings.json')) {
+    const svg = fs.readFileSync(path.join(__dirname, '..', 'profile-3d-contrib', fileName), 'utf8');
+    const [left, top, width, height] = svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
+    const cells = [...svg.matchAll(/<g transform="translate\((\d+) (-?[\d.]+)\)">/g)];
+    const topGap = Math.min(...cells.map(cell => Number(cell[2]))) - 10.4 - top;
+    const rightGap = left + width - Math.max(...cells.map(cell => Number(cell[1]))) - 36;
+    assert.ok(topGap >= 20 && topGap <= 32, `Top gap is ${topGap}`);
+    assert.ok(rightGap >= 20 && rightGap <= 25, `Right gap is ${rightGap}`);
+    assert.equal(top + height, 850);
+  }
+});
