@@ -61,22 +61,37 @@ function extractStats(chunk) {
 function buildStatsBlock(stats, strongColor, fgColor, weakColor) {
   const star = STAR_PATH.replace('__FG__', fgColor);
   const fork = FORK_PATH.replace('__FG__', fgColor);
-  const fit = stats.contributions.length > '999 999'.length ? ' textLength="350" lengthAdjust="spacingAndGlyphs"' : '';
+  const total = stats.contributions.replaceAll(' ', ',');
+  const fit = total.length > '999,999'.length ? ' textLength="350" lengthAdjust="spacingAndGlyphs"' : '';
+  const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+  const range = stats.dateRange.replace(/\d{4}-\d{2}-\d{2}/g, day => date.format(new Date(day))).replace(' / ', ' – ');
   return [
-    '<g transform="translate(80, 600)">',
-    `<text x="0" y="0" style="font-size: 96px; font-weight: bold;" fill="${strongColor}"${fit}>${stats.contributions}</text>`,
-    `<text x="0" y="48" style="font-size: 36px;" fill="${fgColor}">contributions past year</text>`,
-    '<g transform="translate(0, 90)">',
+    '<g transform="translate(24, 610)">',
+    `<text x="-4" y="0" style="font-size: 96px; font-weight: bold;" fill="${strongColor}"${fit}>${total}</text>`,
+    `<text x="0" y="54" style="font-size: 38px; font-weight: 600;" fill="${fgColor}">Contributions in the past year</text>`,
+    range ? `<text x="0" y="100" style="font-size: 32px;" fill="${weakColor}">${range}</text>` : '',
+    '<g transform="translate(0, 146)">',
     '<g transform="scale(2.5)">' + star + '</g>',
-    `<text x="50" y="34" style="font-size: 42px; font-weight: bold;" fill="${fgColor}">${stats.stars}</text>`,
+    `<text x="52" y="35" style="font-size: 42px; font-weight: bold;" fill="${fgColor}">${stats.stars}</text>`,
     '<g transform="translate(180, 0) scale(2.5)">' + fork + '</g>',
-    `<text x="230" y="34" style="font-size: 42px; font-weight: bold;" fill="${fgColor}">${stats.forks}</text>`,
+    `<text x="232" y="35" style="font-size: 42px; font-weight: bold;" fill="${fgColor}">${stats.forks}</text>`,
     '</g>',
     '</g>',
-    stats.dateRange
-      ? `<text style="font-size: 28px;" x="1260" y="20" dominant-baseline="hanging" text-anchor="end" fill="${weakColor}">${stats.dateRange}</text>`
-      : '',
   ].join('');
+}
+
+function fitGraph(svg) {
+  const cells = [...svg.matchAll(/<g transform="translate\((\d+) (-?[\d.]+)\)">/g)];
+  if (!cells.length) return svg;
+
+  // Each isometric tile extends 36 units right and 10.4 above its origin.
+  const width = Math.max(...cells.map(cell => Number(cell[1]))) + 36 + 24;
+  const top = Math.floor(Math.min(...cells.map(cell => Number(cell[2]))) - 10.4 - 30);
+  const height = 850 - top;
+  return svg.replace(
+    'width="1280" height="850" viewBox="0 0 1280 850"',
+    `width="${width}" height="${height}" viewBox="0 ${top} ${width} ${height}"`,
+  );
 }
 
 function relocateBottomStats(svg, strongColor, fgColor, weakColor) {
@@ -90,7 +105,7 @@ function relocateBottomStats(svg, strongColor, fgColor, weakColor) {
   const stats = extractStats(chunk);
   if (!stats) return svg;
   const block = buildStatsBlock(stats, strongColor, fgColor, weakColor);
-  return svg.slice(0, bottomStart) + block + svg.slice(bottomEnd);
+  return fitGraph(svg.slice(0, bottomStart) + block + svg.slice(bottomEnd));
 }
 
 for (const file of fs.readdirSync(DIR)) {
