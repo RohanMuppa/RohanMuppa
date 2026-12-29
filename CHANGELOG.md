@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 · fix/large-annual-totals · 18b1932 · Not deployed
+
+`scripts/strip-pie.js` groups the annual total, caption, date range, stars, and forks at the calendar's left edge. Both SVGs now use the outer bars to set their margins as the chart changes.
+
 ## 2026-12-27 · fix/large-annual-totals · e063f4c · Not deployed
 
 The README defaults to light graph and streak images so labels stay readable on white. The graph workflow generates and checks both themes, with larger labels for narrow screens.
