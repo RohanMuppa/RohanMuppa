@@ -26,6 +26,12 @@ jobs:
       - name: strip pie chart from svgs
         run: node scripts/strip-pie.js
 
+      - name: verify contribution totals before publishing
+        run: |
+          node --test
+          grep -q 'font-size: 96px' profile-3d-contrib/profile-night-green.svg
+          grep -q 'font-size: 96px' profile-3d-contrib/profile-light.svg
+
       - name: commit & push
         run: |
           git config user.name "github-actions[bot]"
