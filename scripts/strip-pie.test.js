@@ -1,12 +1,13 @@
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
 test('large contribution totals keep the formatted stats in the left column', (t) => {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'profile-'));
+  const scratch = path.join(__dirname, '..', 'deletion');
+  fs.mkdirSync(scratch, { recursive: true });
+  const cwd = fs.mkdtempSync(path.join(scratch, 'profile-'));
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
   const dir = path.join(cwd, 'profile-3d-contrib');
   fs.mkdirSync(dir);
@@ -17,6 +18,7 @@ test('large contribution totals keep the formatted stats in the left column', (t
       <text x="394" y="830">contributions past year</text>
       <text x="650" y="830">10K<title>10234</title></text>
       <text x="772" y="830">42<title>42</title></text>
+      <text x="1260" y="20">2025-12-28 / 2026-12-29</text>
     </g></svg>`);
   }
 
@@ -26,7 +28,9 @@ test('large contribution totals keep the formatted stats in the left column', (t
     const svg = fs.readFileSync(path.join(dir, `${total}.svg`), 'utf8');
     const count = svg.match(/<text ([^>]*)>([^<]*)<\/text>/);
     assert.ok(count, total);
-    assert.equal(count[2], total);
+    assert.equal(count[2], total.replaceAll(' ', ','));
+    assert.match(svg, />Dec 28, 2025 – Dec 29, 2026<\/text>/);
+    assert.doesNotMatch(svg, /text-anchor="end"/);
     assert.match(count[1], /font-size: 96px/, total);
     assert.match(svg, />10K<\/text>/);
     assert.match(svg, />42<\/text>/);
@@ -49,7 +53,7 @@ test('the graph has matching light and dark stats for the same day', () => {
     const svg = fs.readFileSync(path.join(__dirname, '..', 'profile-3d-contrib', file), 'utf8');
     const text = [...svg.matchAll(/<text [^>]*fill="([^"]+)"[^>]*>([^<]*)<\/text>/g)];
     assert.deepEqual(text.map(match => match[1]), [
-      theme.strongColor, theme.foregroundColor, theme.foregroundColor, theme.foregroundColor, theme.weakColor,
+      theme.strongColor, theme.foregroundColor, theme.weakColor, theme.foregroundColor, theme.foregroundColor,
     ]);
     stats.push(text.map(match => match[2]));
   }
